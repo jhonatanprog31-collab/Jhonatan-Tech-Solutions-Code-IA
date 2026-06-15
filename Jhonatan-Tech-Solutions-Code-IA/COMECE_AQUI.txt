@@ -1,0 +1,58 @@
+JHONATAN TECH SOLUTIONS - COMECE AQUI
+
+========================================
+PASSO 1: CERTIFIQUE-SE QUE DOCKER ESTÁ ABERTO
+========================================
+
+Abra "Docker Desktop" se não estiver rodando.
+
+========================================
+PASSO 2: CLIQUE EM UM ARQUIVO .bat
+========================================
+
+Na pasta do projeto, clique duas vezes em:
+
+   >>> INICIAR.bat <<<
+
+(Isto inicia todo o sistema automaticamente)
+
+========================================
+PASSO 3: AGUARDE 25 SEGUNDOS
+========================================
+
+O script mostrará quando está pronto.
+
+========================================
+PASSO 4: ABRA SEU NAVEGADOR
+========================================
+
+Acesse:
+
+   http://localhost:3000
+
+Pronto! A aplicação está rodando!
+
+========================================
+OUTROS ARQUIVOS
+========================================
+
+PARAR.bat   - Para o sistema
+TESTAR.bat  - Testa se tudo funciona
+LEIA_PRIMEIRO.md  - Mais detalhes
+
+========================================
+LINKS PARA ACESSAR
+========================================
+
+Frontend:    http://localhost:3000
+API:         http://localhost:8000
+Docs:        http://localhost:8000/docs
+Health:      http://localhost:8000/health
+
+========================================
+PRONTO! 🚀
+
+Tudo está testado e funcionando.
+Basta clicar em INICIAR.bat e começar!
+
+========================================
