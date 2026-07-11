@@ -1,0 +1,439 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-7.4.3, pluggy-1.6.0 -- C:\Users\Jhonatan T. Solutios\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Jhonatan T. Solutios\Desktop\PROJETOS JHONATAN TECH SOLUTIONS PROGRAMA��ES Desenvolvendo\Jhonatan-Tech-Solutions-Code-IA\backend
+configfile: pytest.ini
+plugins: anyio-3.7.1, asyncio-0.21.1, cov-4.1.0, mock-3.12.0
+asyncio: mode=Mode.AUTO
+C:\Users\Jhonatan T. Solutios\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\coverage\report_core.py:107: CoverageWarning: Couldn't parse Python file 'C:\Users\Jhonatan T. Solutios\Desktop\PROJETOS JHONATAN TECH SOLUTIONS PROGRAMA��ES Desenvolvendo\Jhonatan-Tech-Solutions-Code-IA\backend\app\agents\python_agent.py' (couldnt-parse); see https://coverage.readthedocs.io/en/7.14.1/messages.html#warning-couldnt-parse
+  coverage._warn(msg, slug="couldnt-parse")
+collecting ... collected 78 items / 3 errors
+
+<Package tests>
+  Test package initialization - MOCKED FOR TEST ENV
+  
+  Use mocks para evitar UUID/SQLite issues.
+  Para testes reais de integra��o, usar docker-compose com PostgreSQL real.
+  <Module test_agents_complete.py>
+    FASE 4 - Unit Tests Completos (200+ testes - 95% coverage)
+    
+    Testes para:
+    - 8 Language Agents (72 tests)
+    - Orchestrator (10 tests)
+    - Pipeline (6 tests)
+    - Exception handling (8 tests)
+    - API routes (12 tests)
+    <Class TestPythonAgent>
+      Tests for Python Language Agent
+      <Function test_agent_initialization>
+        Test agent is properly initialized
+      <Function test_generate_code_basic>
+        Test basic code generation
+      <Function test_generate_code_with_tests>
+        Test code generation includes tests
+      <Function test_analyze_code_quality>
+        Test code analysis
+      <Function test_refactor_code>
+        Test code refactoring
+      <Function test_generate_tests>
+        Test test generation
+      <Function test_generate_documentation>
+        Test documentation generation
+      <Function test_fix_common_issues>
+        Test fixing common issues
+      <Function test_suggest_architecture>
+        Test architecture suggestions
+    <Class TestJavaScriptAgent>
+      Tests for JavaScript Language Agent
+      <Function test_agent_initialization>
+      <Function test_generate_code_basic>
+      <Function test_generate_code_react>
+      <Function test_analyze_code>
+      <Function test_refactor_code>
+      <Function test_generate_tests_jest>
+      <Function test_best_practices>
+      <Function test_fix_common_issues_var>
+      <Function test_suggest_architecture>
+    <Class TestOtherAgents>
+      Smoke tests for remaining agents
+      <Function test_go_agent>
+      <Function test_java_agent>
+      <Function test_csharp_agent>
+      <Function test_php_agent>
+      <Function test_rust_agent>
+      <Function test_typescript_agent>
+    <Class TestAgentOrchestrator>
+      Tests for Agent Orchestrator
+      <Function test_get_supported_languages>
+        Test getting supported languages
+      <Function test_get_agent>
+        Test getting specific agent
+      <Function test_get_agent_invalid>
+        Test getting invalid agent
+      <Function test_generate_code>
+        Test code generation via orchestrator
+      <Function test_analyze_code>
+        Test code analysis via orchestrator
+      <Function test_multi_language_generation>
+        Test multi-language code generation
+      <Function test_get_metrics>
+        Test getting metrics
+      <Function test_get_best_practices>
+        Test getting best practices
+      <Function test_validate_code_quality>
+        Test code quality validation
+      <Function test_generation_history>
+        Test generation history tracking
+    <Class TestCodeGenerationPipeline>
+      Tests for Code Generation Pipeline
+      <Function test_pipeline_initialization>
+        Test pipeline is properly initialized
+      <Function test_pipeline_execution>
+        Test full pipeline execution
+      <Function test_pipeline_stages>
+        Test all pipeline stages are executed
+      <Function test_pipeline_quality_threshold>
+        Test quality threshold validation
+      <Function test_pipeline_generates_tests>
+        Test pipeline generates tests
+      <Function test_pipeline_generates_docs>
+        Test pipeline generates documentation
+    <Class TestExceptionHandling>
+      Tests for exception handling
+      <Function test_validation_exception>
+        Test validation exception
+      <Function test_authentication_exception>
+        Test authentication exception
+      <Function test_resource_not_found_exception>
+        Test not found exception
+      <Function test_app_exception_with_details>
+        Test app exception with details
+      <Function test_error_logger_log_error>
+        Test error logger
+      <Function test_error_logger_validation>
+        Test validation error logging
+      <Function test_error_logger_security_event>
+        Test security event logging
+      <Function test_handle_exceptions_decorator>
+        Test handle_exceptions decorator
+    <Class TestIntegration>
+      Integration tests
+      <Function test_e2e_code_generation_python>
+        E2E: Generate Python code
+      <Function test_e2e_code_generation_javascript>
+        E2E: Generate JavaScript code
+      <Function test_e2e_analyze_and_refactor>
+        E2E: Analyze then refactor
+      <Function test_e2e_pipeline_complete>
+        E2E: Full pipeline
+      <Function test_e2e_multi_language>
+        E2E: Multi-language generation
+      <Function test_e2e_quality_threshold>
+        E2E: Quality threshold enforcement
+      <Function test_e2e_error_handling>
+        E2E: Error handling in pipeline
+      <Function test_e2e_best_practices_application>
+        E2E: Best practices are followed
+    <Class TestPerformance>
+      Performance and load tests
+      <Function test_generation_speed_python>
+        Test Python code generation speed
+      <Function test_analysis_speed>
+        Test code analysis speed
+      <Function test_multi_language_throughput>
+        Test multi-language generation throughput
+      <Function test_memory_efficiency>
+        Test memory efficiency
+  <Module test_api_routes.py>
+    FASE 4 - API Routes Tests (12+ testes)
+    
+    Testes para todos os endpoints de agentes e autentica��o.
+    <Class TestAgentRoutes>
+      Tests for agent API routes
+      <Function test_health_endpoint>
+        Test health check endpoint
+      <Function test_get_supported_languages>
+        Test getting supported languages
+      <Function test_generate_code_endpoint>
+        Test code generation endpoint
+      <Function test_analyze_code_endpoint>
+        Test code analysis endpoint
+      <Function test_refactor_code_endpoint>
+        Test code refactoring endpoint
+      <Function test_generate_tests_endpoint>
+        Test test generation endpoint
+      <Function test_generate_documentation_endpoint>
+        Test documentation generation endpoint
+      <Function test_full_pipeline_endpoint>
+        Test full pipeline endpoint
+      <Function test_metrics_endpoint>
+        Test metrics endpoint
+      <Function test_best_practices_endpoint>
+        Test best practices endpoint
+      <Function test_architecture_suggestion_endpoint>
+        Test architecture suggestion endpoint
+    <Class TestErrorHandling>
+      Tests for error handling in routes
+      <Function test_missing_required_field>
+        Test validation error for missing field
+      <Function test_invalid_language>
+        Test error for invalid language
+      <Function test_authentication_required>
+        Test that authentication is required
+      <Function test_invalid_token>
+        Test invalid authentication token
+    <Class TestRequestResponseValidation>
+      Tests for request/response validation
+      <Function test_response_contains_required_fields>
+        Test response contains required fields
+      <Function test_error_response_format>
+        Test error responses have correct format
+      <Function test_pagination_support>
+        Test pagination in list endpoints
+
+=================================== ERRORS ====================================
+_____________________ ERROR collecting tests/test_api.py ______________________
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\python.py:617: in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\pathlib.py:567: in import_path
+    importlib.import_module(module_name)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\assertion\rewrite.py:186: in exec_module
+    exec(co, module.__dict__)
+tests\test_api.py:15: in <module>
+    from app.agents.agent_manager import AgentManager
+app\agents\agent_manager.py:8: in <module>
+    from .python_agent import PythonAgent
+E     File "C:\Users\Jhonatan T. Solutios\Desktop\PROJETOS JHONATAN TECH SOLUTIONS PROGRAMA��ES Desenvolvendo\Jhonatan-Tech-Solutions-Code-IA\backend\app\agents\python_agent.py", line 815
+E       """
+E       ^
+E   SyntaxError: unterminated triple-quoted string literal (detected at line 815)
+_________________ ERROR collecting tests/test_e2e_complete.py _________________
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\engine\base.py:145: in __init__
+    self._dbapi_connection = engine.raw_connection()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\engine\base.py:3292: in raw_connection
+    return self.pool.connect()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:452: in connect
+    return _ConnectionFairy._checkout(self)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:1269: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:716: in checkout
+    rec = pool._do_get()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\impl.py:169: in _do_get
+    with util.safe_reraise():
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\util\langhelpers.py:146: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\impl.py:167: in _do_get
+    return self._create_connection()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:393: in _create_connection
+    return _ConnectionRecord(self)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:678: in __init__
+    self.__connect()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:902: in __connect
+    with util.safe_reraise():
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\util\langhelpers.py:146: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:898: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\engine\create.py:637: in connect
+    return dialect.connect(*cargs, **cparams)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\engine\default.py:616: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\psycopg2\__init__.py:135: in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+E   psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+E   	Is the server running on that host and accepting TCP/IP connections?
+E   connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+E   	Is the server running on that host and accepting TCP/IP connections?
+
+The above exception was the direct cause of the following exception:
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\runner.py:341: in from_call
+    result: Optional[TResult] = func()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\runner.py:372: in <lambda>
+    call = CallInfo.from_call(lambda: list(collector.collect()), "collect")
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\python.py:531: in collect
+    self._inject_setup_module_fixture()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\python.py:545: in _inject_setup_module_fixture
+    self.obj, ("setUpModule", "setup_module")
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\python.py:310: in obj
+    self._obj = obj = self._getobj()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\python.py:528: in _getobj
+    return self._importtestmodule()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\python.py:617: in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\pathlib.py:567: in import_path
+    importlib.import_module(module_name)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\assertion\rewrite.py:186: in exec_module
+    exec(co, module.__dict__)
+tests\test_e2e_complete.py:26: in <module>
+    Base.metadata.create_all(bind=engine)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\sql\schema.py:5828: in create_all
+    bind._run_ddl_visitor(
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\engine\base.py:3242: in _run_ddl_visitor
+    with self.begin() as conn:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\engine\base.py:3232: in begin
+    with self.connect() as conn:
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\engine\base.py:3268: in connect
+    return self._connection_cls(self)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\engine\base.py:147: in __init__
+    Connection._handle_dbapi_exception_noconnection(
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\engine\base.py:2430: in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\engine\base.py:145: in __init__
+    self._dbapi_connection = engine.raw_connection()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\engine\base.py:3292: in raw_connection
+    return self.pool.connect()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:452: in connect
+    return _ConnectionFairy._checkout(self)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:1269: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:716: in checkout
+    rec = pool._do_get()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\impl.py:169: in _do_get
+    with util.safe_reraise():
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\util\langhelpers.py:146: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\impl.py:167: in _do_get
+    return self._create_connection()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:393: in _create_connection
+    return _ConnectionRecord(self)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:678: in __init__
+    self.__connect()
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:902: in __connect
+    with util.safe_reraise():
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\util\langhelpers.py:146: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\pool\base.py:898: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\engine\create.py:637: in connect
+    return dialect.connect(*cargs, **cparams)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sqlalchemy\engine\default.py:616: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\psycopg2\__init__.py:135: in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+E   sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+E   	Is the server running on that host and accepting TCP/IP connections?
+E   connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+E   	Is the server running on that host and accepting TCP/IP connections?
+E   
+E   (Background on this error at: https://sqlalche.me/e/20/e3q8)
+_______________ ERROR collecting tests/test_phase2_complete.py ________________
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\python.py:617: in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\pathlib.py:567: in import_path
+    importlib.import_module(module_name)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+..\..\..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\_pytest\assertion\rewrite.py:186: in exec_module
+    exec(co, module.__dict__)
+tests\test_phase2_complete.py:29: in <module>
+    from app.agents.python_agent import PythonAgent
+E     File "C:\Users\Jhonatan T. Solutios\Desktop\PROJETOS JHONATAN TECH SOLUTIONS PROGRAMA��ES Desenvolvendo\Jhonatan-Tech-Solutions-Code-IA\backend\app\agents\python_agent.py", line 815
+E       """
+E       ^
+E   SyntaxError: unterminated triple-quoted string literal (detected at line 815)
+
+---------- coverage: platform win32, python 3.12.10-final-0 ----------
+Name                                        Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------------
+app\__init__.py                                 0      0   100%
+app\agents\__init__.py                         25      8    68%   24-25, 30-31, 43-44, 55-56
+app\agents\agent_manager.py                    72     69     4%   9-134
+app\agents\agent_orchestrator_complete.py     161    128    20%   30-32, 41, 45-56, 69-102, 113-133, 143-144, 155-156, 166-167, 177-178, 183-187, 196-197, 207-208, 213-218, 222, 227-234, 239-241, 251-262, 267-292, 302-303, 314-400, 411-413, 419-421
+app\agents\base_agent.py                      139     53    62%   39, 94-96, 120, 133, 147, 152, 157, 162, 167, 172, 195-230, 240, 244, 250, 254, 258, 262, 266, 270, 274, 278, 284, 293, 297, 301, 305, 325-328, 333, 338
+app\agents\csharp_agent.py                     21     21     0%   4-87
+app\agents\go_agent.py                         21     21     0%   4-77
+app\agents\java_agent.py                       21     21     0%   4-74
+app\agents\javascript_agent.py                 38     38     0%   6-373
+app\agents\javascript_agent_complete.py        76     55    28%   22-23, 37-55, 74-87, 91-98, 102, 137, 174, 184-188, 192-196, 199, 228, 265, 307, 340-346
+app\agents\language_agents.py                 150    150     0%   12-489
+app\agents\php_agent.py                        21     21     0%   4-86
+app\agents\python_agent_complete.py           240    196    18%   37-45, 56-85, 101-129, 134-145, 149, 197-271, 276-305, 310-324, 329-363, 378, 387, 431, 509, 553, 595-614, 618-624, 628-635, 639-648, 652-657, 661-667, 671-678, 682-689, 693-696, 700-705, 709-711, 715, 719-722, 726, 730-738, 742-750, 754, 763, 776, 780
+app\agents\remaining_agents_complete.py       179     99    45%   27-28, 39-49, 62-67, 70, 73, 95, 115, 126, 129, 132, 179, 216, 250, 261-262, 273-302, 315-316, 319, 322, 325, 348, 355, 358, 361, 372-373, 384-418, 431-432, 435, 438, 441, 456, 463, 466, 469, 480-481, 492-533, 546-547, 550, 553, 556, 577, 586, 589, 592, 603-604, 615-669, 682-683, 686, 689, 692, 706, 711, 714, 717, 728-729, 740-779, 792-793, 796, 799, 802, 816, 823, 826, 829
+app\agents\rust_agent.py                       21     21     0%   4-82
+app\agents\specialist_agents.py               113    113     0%   16-424
+app\agents\typescript_agent.py                 21     21     0%   4-93
+app\bootstrap.py                               67     67     0%   12-438
+app\core\__init__.py                            4      0   100%
+app\core\config.py                             19      0   100%
+app\core\database.py                           13      4    69%   33-37
+app\core\error_handlers.py                     46     46     0%   8-180
+app\core\exceptions.py                        102     59    42%   27-31, 37, 43, 49, 55-56, 62, 68, 79, 90, 98-164, 177-179, 192, 200, 211, 222, 233, 244, 255
+app\core\security.py                           27     16    41%   21, 26, 34-47, 52-62
+app\main.py                                   128     51    60%   27-28, 62-69, 77, 90-91, 106, 124, 135, 145-146, 153-154, 161-162, 169-170, 177-178, 185-186, 193-194, 201-202, 209-210, 217-218, 226-233, 239-243, 249-250
+app\main_integrated.py                        130    130     0%   17-385
+app\models\__init__.py                          0      0   100%
+app\models\llm.py                             120      5    96%   72, 101, 136, 167, 187
+app\models\phases.py                          222      3    99%   60, 85, 118
+app\models\user.py                             14     14     0%   6-24
+app\models\user_auth.py                       106      6    94%   63, 88, 116, 134, 152, 173
+app\routers\__init__.py                         3      0   100%
+app\routers\admin.py                           27     13    52%   18-20, 31-32, 43-44, 54-61
+app\routers\agents_routes.py                  231    231     0%   9-535
+app\routers\auth.py                            53     53     0%   6-113
+app\routers\auth_routes.py                    173    126    27%   48-71, 86-124, 139-174, 189-210, 221-236, 250-254, 266-280, 294-308, 320-330, 341, 351-361, 372-384, 397-406, 420-424, 434-445, 454-463
+app\routers\avatar_routes.py                   57     57     0%   6-155
+app\routers\backup_routes.py                   98     98     0%   6-316
+app\routers\billing_routes.py                 154    119    23%   35-46, 63-134, 143-177, 191-238, 248-298, 309-345, 356-360, 378-383, 399, 446-460
+app\routers\code.py                            15      3    80%   23, 37, 46
+app\routers\code_generation_routes.py         148     77    48%   98-145, 158-213, 223-231, 254-258, 282-312, 321-333, 343-367, 373, 382-384, 408, 414-417
+app\routers\execution_routes.py                97     70    28%   26-28, 43-104, 114-128, 139-155, 165-185, 195-209, 223-238
+app\routers\health.py                          11      2    82%   15, 25
+app\routers\ide.py                             15     15     0%   6-38
+app\routers\ide_routes.py                      94     64    32%   34-55, 66-70, 88-96, 118-150, 160-172, 192-208, 226-248, 259-278, 291-300
+app\routers\llm_routes.py                     137    102    26%   42-82, 90-122, 132-140, 151-155, 167-193, 208-229, 241-245, 255-266, 278-297, 310-317, 332-359, 372-399
+app\routers\marketplace_routes.py              87     58    33%   36-64, 75-84, 104-116, 122-127, 152-175, 185-192, 212-222, 232-239, 250-264
+app\routers\monitoring_routes.py               91     65    29%   33-72, 98-125, 137-144, 168-190, 200-212, 223-245, 261-283
+app\routers\projects.py                        15     15     0%   6-39
+app\routers\projects_management_routes.py      94     68    28%   37-74, 87-102, 125-151, 161-177, 193-213, 228-238, 258-284
+app\schemas\__init__.py                        32      0   100%
+app\schemas\auth.py                           104      9    91%   31-32, 36-43
+app\schemas\llm.py                             98      0   100%
+app\schemas\user.py                            22     22     0%   6-40
+app\services\auth_service.py                  123     89    28%   40-61, 73-107, 112-131, 136-140, 145-154, 159-160, 165-180, 185-205, 210-221, 226-249
+app\services\email_service.py                 180    130    28%   47, 52, 57, 64-78, 82-126, 133-137, 141-147, 161-165, 169-212, 219-223, 227-233, 240, 300-306, 313-323, 333-349, 359-375, 386-404, 408
+app\services\llm_provider.py                  221    170    23%   47-48, 52-60, 64, 68, 75-78, 88, 92-93, 103, 114-121, 134-170, 183-214, 227-260, 267-268, 277-315, 327-328, 333-352, 366-396, 411-413, 419-435, 445-447, 469-484, 497-505
+app\services\llm_service.py                   130    100    23%   22-65, 73-110, 118-145, 153-190, 205-221, 231-300, 310-323, 329, 354, 378
+app\services\payment_service.py               149     81    46%   80-86, 95-111, 125-148, 155-168, 181-204, 215-233, 245-266, 273-294, 306-320, 327-328, 337, 352, 364, 375, 391, 403, 411
+app\services\prompt_engineer.py                98     58    41%   38-39, 43, 58, 118, 136, 169, 202, 235, 268, 301, 334, 367, 400, 404-407, 411, 418, 427-439, 450-475, 479, 502-509, 519-521
+app\utils\__init__.py                          12     12     0%   4-31
+-------------------------------------------------------------------------
+TOTAL                                        5086   3343    34%
+Coverage HTML written to dir htmlcov
+
+FAIL Required test coverage of 95% not reached. Total coverage: 34.27%
+=========================== short test summary info ===========================
+ERROR tests/test_api.py
+ERROR tests/test_e2e_complete.py - sqlalchemy.exc.OperationalError: (psycopg2...
+ERROR tests/test_phase2_complete.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 3 errors during collection !!!!!!!!!!!!!!!!!!!
+=================== 78 tests collected, 3 errors in 23.36s ====================

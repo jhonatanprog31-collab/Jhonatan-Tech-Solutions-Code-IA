@@ -1,4 +1,3 @@
-import React from 'react';
 import { FiCopy, FiDownload, FiTrash2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
