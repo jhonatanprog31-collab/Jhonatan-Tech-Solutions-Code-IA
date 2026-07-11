@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
+"""
+Jhonatan Tech Solutions IA - Main FastAPI Application (FASE 1+)
+"""
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
-from typing import List, Optional, Dict, Any
 from datetime import datetime
-import uuid
 import logging
 import sys
 import os
@@ -18,7 +19,6 @@ os.makedirs(log_dir, exist_ok=True)
 log_level = os.getenv("LOG_LEVEL", "INFO")
 log_file = os.path.join(log_dir, 'api.log')
 
-# Create handlers with error catching
 handlers = [logging.StreamHandler(sys.stdout)]
 
 try:
@@ -34,10 +34,11 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Initialize FastAPI app
 app = FastAPI(
-    title="JHONATAN TECH SOLUTIONS CODE AI",
-    description="AI-Powered Software Engineering Platform",
-    version="1.0.0",
+    title="Jhonatan Tech Solutions IA",
+    description="Complete AI-Powered Development Platform with Code Generation, IDE, and Deployment",
+    version="3.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json"
@@ -52,93 +53,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Database in memory
-apps_db: Dict[str, Dict[str, Any]] = {}
-codes_db: Dict[str, Dict[str, Any]] = {}
-
-# ==================== MODELOS ====================
-
-class CreateAppRequest(BaseModel):
-    name: str = Field(..., min_length=1, max_length=255, description="Application name")
-    description: Optional[str] = Field(None, max_length=1000, description="Application description")
-    framework: str = Field("python", description="Framework or language")
-
-    class Config:
-        json_schema_extra = {
-            "example": {
-                "name": "My AI App",
-                "description": "An intelligent application",
-                "framework": "python"
-            }
-        }
-
-
-class AppResponse(BaseModel):
-    id: str = Field(description="Application ID")
-    name: str = Field(description="Application name")
-    description: Optional[str] = Field(description="Application description")
-    framework: str = Field(description="Framework or language")
-    created_at: str = Field(description="Creation timestamp")
-    status: str = Field(description="Application status")
-
-    class Config:
-        json_schema_extra = {
-            "example": {
-                "id": "550e8400-e29b-41d4-a716-446655440000",
-                "name": "My AI App",
-                "description": "An intelligent application",
-                "framework": "python",
-                "created_at": "2024-01-01T12:00:00",
-                "status": "active"
-            }
-        }
-
-
-class GenerateCodeRequest(BaseModel):
-    prompt: str = Field(..., min_length=1, max_length=2000, description="Code generation prompt")
-    language: str = Field("python", description="Programming language")
-    app_id: Optional[str] = Field(None, description="Associated application ID")
-
-    class Config:
-        json_schema_extra = {
-            "example": {
-                "prompt": "Create a function to parse JSON",
-                "language": "python",
-                "app_id": None
-            }
-        }
-
-
-class GenerateCodeResponse(BaseModel):
-    id: str = Field(description="Code ID")
-    code: str = Field(description="Generated code")
-    language: str = Field(description="Programming language")
-    created_at: str = Field(description="Creation timestamp")
-
-    class Config:
-        json_schema_extra = {
-            "example": {
-                "id": "550e8400-e29b-41d4-a716-446655440001",
-                "code": "def solution():\n    pass",
-                "language": "python",
-                "created_at": "2024-01-01T12:00:00"
-            }
-        }
-
-
-class HealthResponse(BaseModel):
-    status: str = Field(description="Health status")
-    service: str = Field(description="Service name")
-    timestamp: str = Field(description="Health check timestamp")
-    version: str = Field(description="Service version")
-
-
-class ErrorResponse(BaseModel):
-    detail: str = Field(description="Error message")
-    status_code: int = Field(description="HTTP status code")
-    timestamp: str = Field(description="Error timestamp")
-
 
 # ==================== MIDDLEWARE ====================
 
@@ -184,265 +98,159 @@ async def general_exception_handler(request: Request, exc: Exception):
     )
 
 
-# ==================== ENDPOINTS ====================
+# ==================== HEALTH ENDPOINTS ====================
 
-@app.get("/", tags=["Root"], response_model=Dict[str, Any])
+@app.get("/")
 async def root():
-    """Root endpoint - Service information"""
-    logger.info("Root endpoint accessed")
+    """Root endpoint"""
     return {
-        "service": "JHONATAN TECH SOLUTIONS CODE AI",
-        "version": "1.0.0",
+        "service": "Jhonatan Tech Solutions IA",
+        "version": "3.0.0",
         "status": "online",
+        "description": "AI-Powered Development Platform",
         "endpoints": {
             "health": "/health",
             "docs": "/docs",
-            "apps": "/api/apps",
-            "generate": "/api/generate",
-            "languages": "/api/code/languages",
-            "status": "/api/status"
+            "auth": "/api/v1/auth",
+            "code": "/api/v1/code",
+            "projects": "/api/v1/projects",
         }
     }
 
 
-@app.get("/health", tags=["Health"], response_model=HealthResponse)
+@app.get("/health")
 async def health():
-    """Health check endpoint"""
+    """Health check"""
     return {
         "status": "healthy",
-        "service": "JHONATAN CODE AI",
-        "timestamp": datetime.now().isoformat(),
-        "version": "1.0.0"
+        "service": "Jhonatan Tech Solutions IA",
+        "version": "3.0.0",
+        "timestamp": datetime.now().isoformat()
     }
 
 
-@app.get("/ping", tags=["Health"])
+@app.get("/ping")
 async def ping():
     """Ping endpoint"""
     return {"message": "pong", "timestamp": datetime.now().isoformat()}
 
 
-@app.get("/api/status", tags=["Status"], response_model=Dict[str, Any])
-async def status():
-    """System status endpoint"""
-    return {
-        "status": "operational",
-        "apps_count": len(apps_db),
-        "codes_count": len(codes_db),
-        "timestamp": datetime.now().isoformat()
-    }
+# ==================== IMPORT ROUTERS ====================
+
+# FASE 1: Authentication
+try:
+    from app.routers.auth_routes import router as auth_router
+    app.include_router(auth_router)
+    logger.info("[OK] FASE 1: Authentication router loaded")
+except Exception as e:
+    logger.error(f"Failed to load authentication router: {str(e)}")
+
+# FASE 2: Code Generation & LLM
+try:
+    from app.routers.code_generation_routes import router as code_gen_router
+    app.include_router(code_gen_router)
+    logger.info("[OK] FASE 2: Code Generation router loaded (NEW)")
+except Exception as e:
+    logger.warning(f"Code generation router not available: {str(e)}")
+
+# FASE 2 (Legacy - kept for backward compatibility)
+try:
+    from app.routers.llm_routes import router as llm_router
+    app.include_router(llm_router)
+    logger.info("[OK] FASE 2: LLM & Code Generation router loaded (LEGACY)")
+except Exception as e:
+    logger.warning(f"LLM router not available: {str(e)}")
+
+# FASE 3: IDE Online
+try:
+    from app.routers.ide_routes import router as ide_router
+    app.include_router(ide_router)
+    logger.info("[OK] FASE 3: IDE router loaded")
+except Exception as e:
+    logger.warning(f"IDE router not available: {str(e)}")
+
+# FASE 4: Environment Execution
+try:
+    from app.routers.execution_routes import router as execution_router
+    app.include_router(execution_router)
+    logger.info("[OK] FASE 4: Execution router loaded")
+except Exception as e:
+    logger.warning(f"Execution router not available: {str(e)}")
+
+# FASE 8: Project Management
+try:
+    from app.routers.projects_management_routes import router as projects_router
+    app.include_router(projects_router)
+    logger.info("[OK] FASE 8: Projects Management router loaded")
+except Exception as e:
+    logger.warning(f"Projects router not available: {str(e)}")
+
+# FASE 9: Marketplace
+try:
+    from app.routers.marketplace_routes import router as marketplace_router
+    app.include_router(marketplace_router)
+    logger.info("[OK] FASE 9: Marketplace router loaded")
+except Exception as e:
+    logger.warning(f"Marketplace router not available: {str(e)}")
+
+# FASE 11: Billing & Subscriptions
+try:
+    from app.routers.billing_routes import router as billing_router
+    app.include_router(billing_router)
+    logger.info("[OK] FASE 11: Billing router loaded")
+except Exception as e:
+    logger.warning(f"Billing router not available: {str(e)}")
+
+# FASE 12: Monitoring
+try:
+    from app.routers.monitoring_routes import router as monitoring_router
+    app.include_router(monitoring_router)
+    logger.info("[OK] FASE 12: Monitoring router loaded")
+except Exception as e:
+    logger.warning(f"Monitoring router not available: {str(e)}")
+
+# Admin Routes
+try:
+    from app.routers.admin import router as admin_router
+    app.include_router(admin_router)
+    logger.info("[OK] Admin router loaded")
+except Exception as e:
+    logger.warning(f"Admin router not available: {str(e)}")
 
 
-# ==================== APPS ENDPOINTS ====================
-
-@app.post("/api/apps", status_code=201, tags=["Apps"], response_model=AppResponse)
-async def create_app(request: CreateAppRequest):
-    """Create a new application"""
-    try:
-        app_id = str(uuid.uuid4())
-        new_app = {
-            "id": app_id,
-            "name": request.name,
-            "description": request.description,
-            "framework": request.framework,
-            "created_at": datetime.now().isoformat(),
-            "status": "active"
-        }
-        apps_db[app_id] = new_app
-        logger.info(f"App created: {app_id} - {request.name}")
-        return new_app
-    except Exception as e:
-        logger.error(f"Error creating app: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to create application")
-
-
-@app.get("/api/apps", tags=["Apps"], response_model=List[AppResponse])
-async def list_apps(skip: int = 0, limit: int = 100):
-    """List all applications"""
-    try:
-        apps_list = list(apps_db.values())
-        return apps_list[skip:skip + limit]
-    except Exception as e:
-        logger.error(f"Error listing apps: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to list applications")
-
-
-@app.get("/api/apps/{app_id}", tags=["Apps"], response_model=AppResponse)
-async def get_app(app_id: str):
-    """Get a specific application"""
-    if app_id not in apps_db:
-        logger.warning(f"App not found: {app_id}")
-        raise HTTPException(status_code=404, detail="Application not found")
-    return apps_db[app_id]
-
-
-@app.put("/api/apps/{app_id}", tags=["Apps"], response_model=AppResponse)
-async def update_app(app_id: str, request: CreateAppRequest):
-    """Update an application"""
-    if app_id not in apps_db:
-        logger.warning(f"App not found for update: {app_id}")
-        raise HTTPException(status_code=404, detail="Application not found")
-    
-    try:
-        apps_db[app_id].update({
-            "name": request.name,
-            "description": request.description,
-            "framework": request.framework
-        })
-        logger.info(f"App updated: {app_id}")
-        return apps_db[app_id]
-    except Exception as e:
-        logger.error(f"Error updating app: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to update application")
-
-
-@app.delete("/api/apps/{app_id}", tags=["Apps"])
-async def delete_app(app_id: str):
-    """Delete an application"""
-    if app_id not in apps_db:
-        logger.warning(f"App not found for deletion: {app_id}")
-        raise HTTPException(status_code=404, detail="Application not found")
-    
-    try:
-        del apps_db[app_id]
-        logger.info(f"App deleted: {app_id}")
-        return {"message": "Application deleted successfully", "app_id": app_id}
-    except Exception as e:
-        logger.error(f"Error deleting app: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to delete application")
-
-
-# ==================== CODE GENERATION ENDPOINTS ====================
-
-@app.post("/api/generate", tags=["Code Generation"], response_model=GenerateCodeResponse)
-async def generate_code(request: GenerateCodeRequest):
-    """Generate code from prompt"""
-    try:
-        code_id = str(uuid.uuid4())
-        
-        templates = {
-            "python": f'# Generated Python code\n# Prompt: {request.prompt}\n\ndef solution():\n    """Your implementation here"""\n    pass',
-            "javascript": f'// Generated JavaScript\n// Prompt: {request.prompt}\n\nfunction solution() {{\n    // Your implementation here\n}}\n\nmodule.exports = solution;',
-            "typescript": f'// Generated TypeScript\n// Prompt: {request.prompt}\n\nexport function solution(): void {{\n    // Your implementation here\n}}',
-            "go": f'package main\n\n// Generated Go code\n// Prompt: {request.prompt}\n\nfunc solution() {{\n    // Your implementation here\n}}',
-            "rust": f'// Generated Rust code\n// Prompt: {request.prompt}\n\nfn solution() {{\n    // Your implementation here\n}}',
-            "java": f'// Generated Java code\n// Prompt: {request.prompt}\n\npublic class Solution {{\n    public static void solution() {{\n        // Your implementation here\n    }}\n}}',
-            "csharp": f'// Generated C# code\n// Prompt: {request.prompt}\n\npublic class Solution {{\n    public static void Solution() {{\n        // Your implementation here\n    }}\n}}',
-            "php": f'<?php\n// Generated PHP code\n// Prompt: {request.prompt}\n\nfunction solution() {{\n    // Your implementation here\n}}\n?>'
-        }
-        
-        code = templates.get(request.language, templates["python"])
-        
-        code_entry = {
-            "id": code_id,
-            "code": code,
-            "language": request.language,
-            "prompt": request.prompt,
-            "app_id": request.app_id,
-            "created_at": datetime.now().isoformat()
-        }
-        codes_db[code_id] = code_entry
-        logger.info(f"Code generated: {code_id} - Language: {request.language}")
-        
-        return {
-            "id": code_id,
-            "code": code,
-            "language": request.language,
-            "created_at": code_entry["created_at"]
-        }
-    except Exception as e:
-        logger.error(f"Error generating code: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to generate code")
-
-
-@app.get("/api/generated-code", tags=["Code Generation"])
-async def list_codes(skip: int = 0, limit: int = 100):
-    """List all generated codes"""
-    try:
-        codes_list = list(codes_db.values())
-        return codes_list[skip:skip + limit]
-    except Exception as e:
-        logger.error(f"Error listing codes: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to list codes")
-
-
-@app.get("/api/generated-code/{code_id}", tags=["Code Generation"])
-async def get_code(code_id: str):
-    """Get a specific generated code"""
-    if code_id not in codes_db:
-        logger.warning(f"Code not found: {code_id}")
-        raise HTTPException(status_code=404, detail="Code not found")
-    return codes_db[code_id]
-
-
-@app.delete("/api/generated-code/{code_id}", tags=["Code Generation"])
-async def delete_code(code_id: str):
-    """Delete a generated code"""
-    if code_id not in codes_db:
-        logger.warning(f"Code not found for deletion: {code_id}")
-        raise HTTPException(status_code=404, detail="Code not found")
-    
-    try:
-        del codes_db[code_id]
-        logger.info(f"Code deleted: {code_id}")
-        return {"message": "Code deleted successfully", "code_id": code_id}
-    except Exception as e:
-        logger.error(f"Error deleting code: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to delete code")
-
-
-# ==================== ANALYTICS ENDPOINTS ====================
-
-@app.get("/api/analytics", tags=["Analytics"])
-async def analytics():
-    """Get application analytics"""
-    try:
-        return {
-            "total_apps": len(apps_db),
-            "total_generations": len(codes_db),
-            "frameworks": list(set(app.get("framework") for app in apps_db.values())),
-            "languages": list(set(code.get("language") for code in codes_db.values())),
-            "timestamp": datetime.now().isoformat()
-        }
-    except Exception as e:
-        logger.error(f"Error getting analytics: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to get analytics")
-
-
-# ==================== LANGUAGE ENDPOINTS ====================
-
-@app.get("/api/code/languages", tags=["Code Generation"])
-async def languages():
-    """Get list of supported programming languages"""
-    return {
-        "languages": [
-            "python",
-            "javascript",
-            "typescript",
-            "go",
-            "java",
-            "csharp",
-            "rust",
-            "php"
-        ],
-        "count": 8
-    }
-
-
-# ==================== STARTUP EVENTS ====================
+# ==================== STARTUP/SHUTDOWN EVENTS ====================
 
 @app.on_event("startup")
 async def startup_event():
-    """Application startup event"""
-    logger.info("Application starting up...")
+    """Application startup"""
+    logger.info("=" * 70)
+    logger.info("Jhonatan Tech Solutions IA - STARTING UP")
+    logger.info("=" * 70)
+    logger.info(f"Version: 3.0.0")
     logger.info(f"Environment: {os.getenv('ENVIRONMENT', 'development')}")
     logger.info(f"Debug mode: {os.getenv('DEBUG', 'False')}")
     logger.info("Application started successfully")
+    logger.info("=" * 70)
 
 
 @app.on_event("shutdown")
 async def shutdown_event():
-    """Application shutdown event"""
-    logger.info("Application shutting down...")
-    logger.info(f"Final stats - Apps: {len(apps_db)}, Generated codes: {len(codes_db)}")
+    """Application shutdown"""
+    logger.info("=" * 70)
+    logger.info("Jhonatan Tech Solutions IA - SHUTTING DOWN")
+    logger.info("=" * 70)
     logger.info("Application stopped")
+    logger.info("=" * 70)
+
+
+# ==================== DEBUG ====================
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(
+        app,
+        host="0.0.0.0",
+        port=8000,
+        reload=True,
+        log_level="info"
+    )

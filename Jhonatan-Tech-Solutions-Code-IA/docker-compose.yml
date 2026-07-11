@@ -1,138 +1,273 @@
+version: '3.9'
+
 services:
-  # PostgreSQL Database
-  postgres:
-    image: postgres:15-alpine
-    container_name: jhonatan-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-secure_password_change_me}
-      POSTGRES_DB: ${DB_NAME:-jhonatan_db}
-      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --lc-collate=C --lc-ctype=C"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/01-init.sql
-    ports:
-      - "${DB_PORT:-5432}:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-    networks:
-      - jhonatan-network
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  # Redis Cache
-  redis:
-    image: redis:7-alpine
-    container_name: jhonatan-redis
-    restart: unless-stopped
-    command: redis-server --appendonly yes
-    volumes:
-      - redis_data:/data
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-    networks:
-      - jhonatan-network
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  # Backend API (FastAPI)
-  api:
+  # ==================== BACKEND API ====================
+  backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: jhonatan-api
-    restart: unless-stopped
-    environment:
-      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-secure_password_change_me}@postgres:5432/${DB_NAME:-jhonatan_db}
-      REDIS_URL: redis://redis:6379
-      DEBUG: ${DEBUG:-False}
-      ENVIRONMENT: ${ENVIRONMENT:-production}
-      SECRET_KEY: ${SECRET_KEY:-your-secret-key-change-in-production}
-      ALGORITHM: ${ALGORITHM:-HS256}
-      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      PYTHONUNBUFFERED: "1"
+    container_name: jhonatan-tech-backend
     ports:
-      - "${API_PORT:-8000}:8000"
-    volumes:
-      - ./backend:/app
-      - logs:/app/logs
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - DATABASE_URL=postgresql://jhonatan:secure_password@postgres:5432/jhonatan_tech_db
+      - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=${SECRET_KEY}
+      - ALGORITHM=HS256
+      - ACCESS_TOKEN_EXPIRE_MINUTES=30
+      - REFRESH_TOKEN_EXPIRE_DAYS=7
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY}
+      - STRIPE_API_KEY=${STRIPE_API_KEY}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+      - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3001,https://app.jhonatan-tech.com
+      - LOG_LEVEL=INFO
+      - DEBUG=false
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - ./logs:/app/logs
     networks:
       - jhonatan-network
+    restart: unless-stopped
     healthcheck:
-      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health', timeout=5)"]
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
 
-  # Frontend (Next.js)
-  web:
+  # ==================== FRONTEND (Web) ====================
+  frontend:
     build:
       context: ./apps/web
       dockerfile: Dockerfile
-    container_name: jhonatan-web
-    restart: unless-stopped
-    environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
-      NODE_ENV: ${NODE_ENV:-production}
+    container_name: jhonatan-tech-frontend
     ports:
-      - "${WEB_PORT:-3000}:3000"
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+      - REACT_APP_WS_URL=ws://localhost:8000
+      - NODE_ENV=production
     depends_on:
-      - api
+      - backend
     networks:
       - jhonatan-network
+    restart: unless-stopped
+
+  # ==================== DATABASE (PostgreSQL) ====================
+  postgres:
+    image: postgres:16-alpine
+    container_name: jhonatan-tech-postgres
+    environment:
+      - POSTGRES_USER=jhonatan
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-secure_password}
+      - POSTGRES_DB=jhonatan_tech_db
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/migrations/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+    networks:
+      - jhonatan-network
+    restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000"]
+      test: ["CMD-SHELL", "pg_isready -U jhonatan"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==================== CACHE (Redis) ====================
+  redis:
+    image: redis:7-alpine
+    container_name: jhonatan-tech-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-redis_secure_password}
+    volumes:
+      - redis_data:/data
+    networks:
+      - jhonatan-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==================== TASK QUEUE (Celery) ====================
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: jhonatan-tech-celery-worker
+    command: celery -A app.tasks worker --loglevel=info --concurrency=4
+    environment:
+      - ENVIRONMENT=production
+      - DATABASE_URL=postgresql://jhonatan:secure_password@postgres:5432/jhonatan_tech_db
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY}
+    depends_on:
+      - backend
+      - redis
+      - postgres
+    networks:
+      - jhonatan-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "celery", "-A", "app.tasks", "inspect", "active"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
 
-networks:
-  jhonatan-network:
-    driver: bridge
-    name: jhonatan-network
+  # ==================== MONITORING (Prometheus) ====================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: jhonatan-tech-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - jhonatan-network
+    restart: unless-stopped
+
+  # ==================== VISUALIZATION (Grafana) ====================
+  grafana:
+    image: grafana/grafana:latest
+    container_name: jhonatan-tech-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_INSTALL_PLUGINS=grafana-piechart-panel
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
+    networks:
+      - jhonatan-network
+    restart: unless-stopped
+
+  # ==================== LOG AGGREGATION (Loki) ====================
+  loki:
+    image: grafana/loki:latest
+    container_name: jhonatan-tech-loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./monitoring/loki-config.yml:/etc/loki/local-config.yaml
+      - loki_data:/loki
+    command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      - jhonatan-network
+    restart: unless-stopped
+
+  # ==================== LOG SHIPPER (Promtail) ====================
+  promtail:
+    image: grafana/promtail:latest
+    container_name: jhonatan-tech-promtail
+    volumes:
+      - ./logs:/logs
+      - ./monitoring/promtail-config.yml:/etc/promtail/config.yml
+    command: -config.file=/etc/promtail/config.yml
+    networks:
+      - jhonatan-network
+    restart: unless-stopped
+
+  # ==================== REVERSE PROXY (Nginx) ====================
+  nginx:
+    image: nginx:alpine
+    container_name: jhonatan-tech-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./frontend/build:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - jhonatan-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ==================== CONTAINER REGISTRY (Optional) ====================
+  registry:
+    image: registry:2
+    container_name: jhonatan-tech-registry
+    ports:
+      - "5000:5000"
+    volumes:
+      - registry_data:/var/lib/registry
+      - ./registry/config.yml:/etc/docker/registry/config.yml
+    networks:
+      - jhonatan-network
+    restart: unless-stopped
 
 volumes:
   postgres_data:
     driver: local
-    name: jhonatan_postgres_data
   redis_data:
     driver: local
-    name: jhonatan_redis_data
-  logs:
+  prometheus_data:
     driver: local
-    name: jhonatan_logs
+  grafana_data:
+    driver: local
+  loki_data:
+    driver: local
+  registry_data:
+    driver: local
+
+networks:
+  jhonatan-network:
+    driver: bridge
+
+# ==================== USEFUL COMMANDS ====================
+# 
+# Build all services:
+#   docker-compose build
+#
+# Start all services:
+#   docker-compose up -d
+#
+# View logs:
+#   docker-compose logs -f backend
+#   docker-compose logs -f celery_worker
+#
+# Stop all services:
+#   docker-compose down
+#
+# Remove volumes (CAUTION - data loss):
+#   docker-compose down -v
+#
+# Scale workers:
+#   docker-compose up -d --scale celery_worker=3
+#
+# Database migrations:
+#   docker-compose exec backend alembic upgrade head
+#
+# Access services:
+#   API: http://localhost:8000
+#   Frontend: http://localhost:3000
+#   Grafana: http://localhost:3001
+#   Prometheus: http://localhost:9090
+#   Registry: http://localhost:5000

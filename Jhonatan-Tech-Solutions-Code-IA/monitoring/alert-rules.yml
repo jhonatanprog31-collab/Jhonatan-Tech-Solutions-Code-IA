@@ -1,0 +1,174 @@
+# Prometheus Alert Rules
+
+groups:
+  - name: 'backend_alerts'
+    interval: 1m
+    rules:
+      # API availability alerts
+      - alert: APIDown
+        expr: up{job="backend-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend API is down"
+          description: "Backend API has been down for more than 2 minutes"
+
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is above 5% for the last 5 minutes"
+
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High response time"
+          description: "95th percentile response time is above 1 second"
+
+  - name: 'database_alerts'
+    interval: 1m
+    rules:
+      - alert: PostgreSQLDown
+        expr: pg_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL is down"
+          description: "PostgreSQL database is not responding"
+
+      - alert: PostgreSQLSlowQueries
+        expr: pg_stat_statements_mean_time > 1000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow SQL queries detected"
+          description: "Average query time is above 1 second"
+
+      - alert: PostgreSQLConnections
+        expr: pg_stat_activity_count > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High database connections"
+          description: "Number of active connections is above 80"
+
+  - name: 'system_alerts'
+    interval: 1m
+    rules:
+      - alert: HighCPUUsage
+        expr: (100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage is above 80%"
+
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage is above 85%"
+
+      - alert: DiskSpaceLow
+        expr: (node_filesystem_avail_bytes{fstype=~"ext4|xfs"} / node_filesystem_size_bytes) < 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low disk space"
+          description: "Less than 10% disk space available"
+
+      - alert: DiskIOHigh
+        expr: rate(node_disk_io_time_seconds_total[5m]) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High disk I/O"
+          description: "Disk I/O time is above 80%"
+
+  - name: 'container_alerts'
+    interval: 1m
+    rules:
+      - alert: ContainerCrashed
+        expr: container_last_seen < time() - 300
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Container has crashed"
+          description: "Container {{ $labels.name }} has not been seen for 5 minutes"
+
+      - alert: ContainerHighMemory
+        expr: (container_memory_usage_bytes / container_spec_memory_limit_bytes) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container high memory usage"
+          description: "Container memory usage is above 90%"
+
+  - name: 'agent_alerts'
+    interval: 1m
+    rules:
+      - alert: AgentResponseSlow
+        expr: histogram_quantile(0.99, rate(agent_request_duration_seconds_bucket[5m])) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Agent response time too high"
+          description: "99th percentile agent response time is above 5 seconds"
+
+      - alert: AgentErrorRate
+        expr: rate(agent_errors_total[5m]) > 0.01
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High agent error rate"
+          description: "Agent error rate is above 1%"
+
+      - alert: AgentQueueBacklog
+        expr: agent_queue_length > 1000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Agent queue backlog"
+          description: "Agent queue has more than 1000 items"
+
+  - name: 'business_alerts'
+    interval: 1m
+    rules:
+      - alert: LowGenerationSuccess
+        expr: rate(code_generation_successful_total[1h]) / rate(code_generation_total[1h]) < 0.95
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Code generation success rate low"
+          description: "Success rate is below 95%"
+
+      - alert: NoUserActivity
+        expr: rate(user_actions_total[1h]) == 0
+        for: 30m
+        labels:
+          severity: info
+        annotations:
+          summary: "No user activity detected"
+          description: "No user actions in the last hour"

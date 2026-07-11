@@ -1,200 +1,141 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-
-interface App {
-  id: string;
-  name: string;
-  description: string;
-  framework: string;
-  created_at: string;
-  status: string;
-}
+import React, { useEffect, useState } from 'react';
+import Head from 'next/head';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import { apiService } from '@/lib/api';
+import { FiArrowRight, FiCode, FiZap, FiShield } from 'react-icons/fi';
+import Link from 'next/link';
 
 export default function Home() {
-  const [apps, setApps] = useState<App[]>([]);
+  const [stats, setStats] = useState({ total_agents: 0, total_apps: 0, total_generations: 0 });
+  const [languages, setLanguages] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
-  const [showCodeModal, setShowCodeModal] = useState(false);
-  const [generatedCode, setGeneratedCode] = useState('');
-  const [newApp, setNewApp] = useState({ name: '', description: '', framework: 'python' });
-  const [codePrompt, setCodePrompt] = useState({ prompt: '', language: 'python', appId: '' });
 
   useEffect(() => {
-    fetchApps();
+    const fetchData = async () => {
+      try {
+        const [statsRes, langsRes] = await Promise.all([
+          apiService.getStatus(),
+          apiService.getLanguages(),
+        ]);
+        setStats(statsRes.data);
+        setLanguages(langsRes.data.languages);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
   }, []);
 
-  const fetchApps = async () => {
-    setLoading(true);
-    try {
-      const res = await axios.get(`${API_URL}/api/apps`);
-      setApps(res.data);
-    } catch (error) {
-      console.error('Error fetching apps:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const createApp = async () => {
-    try {
-      await axios.post(`${API_URL}/api/apps`, newApp);
-      setShowModal(false);
-      setNewApp({ name: '', description: '', framework: 'python' });
-      fetchApps();
-    } catch (error) {
-      alert('Error creating app');
-    }
-  };
-
-  const deleteApp = async (id: string) => {
-    if (confirm('Delete this app?')) {
-      try {
-        await axios.delete(`${API_URL}/api/apps/${id}`);
-        fetchApps();
-      } catch (error) {
-        alert('Error deleting app');
-      }
-    }
-  };
-
-  const generateCode = async () => {
-    try {
-      const res = await axios.post(`${API_URL}/api/generate`, codePrompt);
-      setGeneratedCode(res.data.code);
-      setShowCodeModal(true);
-    } catch (error) {
-      alert('Error generating code');
-    }
-  };
-
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#111827', color: 'white' }}>
-      {/* Header */}
-      <div style={{ backgroundColor: '#1F2937', borderBottom: '1px solid #374151', padding: '16px 24px' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <h1 style={{ fontSize: '24px', fontWeight: 'bold', background: 'linear-gradient(135deg, #3B82F6, #8B5CF6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-              JHONATAN CODE AI
-            </h1>
-            <p style={{ color: '#9CA3AF', fontSize: '14px' }}>AI-Powered Software Engineering Platform</p>
-          </div>
-          <button onClick={() => setShowModal(true)} style={{ backgroundColor: '#3B82F6', padding: '8px 16px', borderRadius: '8px', border: 'none', color: 'white', cursor: 'pointer' }}>
-            + New Application
-          </button>
-        </div>
-      </div>
+    <>
+      <Head>
+        <title>Jhonatan Tech Solutions IA - AI Code Generator</title>
+        <meta name="description" content="Generate code in 8 programming languages with AI-powered code generation" />
+      </Head>
 
-      {/* Main Content */}
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px 24px' }}>
-        {/* Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '24px', marginBottom: '32px' }}>
-          <div style={{ backgroundColor: '#1F2937', padding: '20px', borderRadius: '12px', border: '1px solid #374151' }}>
-            <div style={{ color: '#9CA3AF', fontSize: '14px' }}>Total Applications</div>
-            <div style={{ fontSize: '36px', fontWeight: 'bold' }}>{apps.length}</div>
-          </div>
-          <div style={{ backgroundColor: '#1F2937', padding: '20px', borderRadius: '12px', border: '1px solid #374151' }}>
-            <div style={{ color: '#9CA3AF', fontSize: '14px' }}>Status</div>
-            <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#10B981' }}>● Online</div>
-          </div>
-        </div>
+      <Header />
 
-        {/* Generate Code Section */}
-        <div style={{ backgroundColor: '#1F2937', padding: '24px', borderRadius: '12px', border: '1px solid #374151', marginBottom: '32px' }}>
-          <h2 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '16px' }}>Generate Code with AI</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <textarea
-              placeholder="Describe what code you want to generate..."
-              value={codePrompt.prompt}
-              onChange={(e) => setCodePrompt({ ...codePrompt, prompt: e.target.value })}
-              style={{ backgroundColor: '#374151', border: '1px solid #4B5563', borderRadius: '8px', padding: '12px', color: 'white', minHeight: '100px' }}
-            />
-            <div>
-              <select
-                value={codePrompt.language}
-                onChange={(e) => setCodePrompt({ ...codePrompt, language: e.target.value })}
-                style={{ width: '100%', backgroundColor: '#374151', border: '1px solid #4B5563', borderRadius: '8px', padding: '8px', color: 'white', marginBottom: '12px' }}
-              >
-                <option value="python">Python</option>
-                <option value="javascript">JavaScript</option>
-                <option value="typescript">TypeScript</option>
-              </select>
-              <select
-                value={codePrompt.appId}
-                onChange={(e) => setCodePrompt({ ...codePrompt, appId: e.target.value })}
-                style={{ width: '100%', backgroundColor: '#374151', border: '1px solid #4B5563', borderRadius: '8px', padding: '8px', color: 'white', marginBottom: '12px' }}
-              >
-                <option value="">No association</option>
-                {apps.map(app => <option key={app.id} value={app.id}>{app.name}</option>)}
-              </select>
-              <button onClick={generateCode} disabled={!codePrompt.prompt} style={{ width: '100%', backgroundColor: '#8B5CF6', padding: '10px', borderRadius: '8px', border: 'none', color: 'white', cursor: 'pointer' }}>
-                Generate Code →
-              </button>
+      <main className="min-h-screen bg-gradient-to-b from-gray-950 via-secondary to-gray-950">
+        {/* Hero Section */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
+          <h1 className="text-5xl md:text-6xl font-bold mb-6 gradient-text">
+            AI-Powered Code Generation
+          </h1>
+          <p className="text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
+            Generate production-ready code in 8 programming languages with just a description. 
+            Powered by specialized AI agents for each language.
+          </p>
+          <Link
+            href="/generate"
+            className="inline-flex items-center space-x-2 px-8 py-4 bg-primary hover:bg-blue-600 text-white rounded-lg font-semibold transition-all transform hover:scale-105"
+          >
+            <span>Start Generating</span>
+            <FiArrowRight className="w-5 h-5" />
+          </Link>
+        </section>
+
+        {/* Stats Section */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid md:grid-cols-3 gap-6">
+            <div className="glass-effect p-6 rounded-lg text-center">
+              <div className="text-3xl font-bold text-primary mb-2">{stats.total_agents || 8}</div>
+              <p className="text-gray-300">Specialized Agents</p>
+            </div>
+            <div className="glass-effect p-6 rounded-lg text-center">
+              <div className="text-3xl font-bold text-accent mb-2">{stats.total_apps || 0}</div>
+              <p className="text-gray-300">Applications Created</p>
+            </div>
+            <div className="glass-effect p-6 rounded-lg text-center">
+              <div className="text-3xl font-bold text-primary mb-2">{stats.total_generations || 0}</div>
+              <p className="text-gray-300">Code Generations</p>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Applications List */}
-        <h2 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '16px' }}>Your Applications</h2>
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '48px', color: '#9CA3AF' }}>Loading...</div>
-        ) : apps.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '48px', backgroundColor: '#1F2937', borderRadius: '12px', color: '#9CA3AF' }}>
-            No applications yet. Click "New Application" to get started.
+        {/* Features Section */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <h2 className="text-3xl font-bold text-center mb-12">Why Choose Jhonatan Tech Solutions IA?</h2>
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="glass-effect p-6 rounded-lg">
+              <FiCode className="w-12 h-12 text-primary mb-4" />
+              <h3 className="text-xl font-semibold mb-2">8 Languages Supported</h3>
+              <p className="text-gray-300">
+                Generate code in Python, JavaScript, TypeScript, Go, Java, C#, Rust, and PHP.
+              </p>
+            </div>
+            <div className="glass-effect p-6 rounded-lg">
+              <FiZap className="w-12 h-12 text-accent mb-4" />
+              <h3 className="text-xl font-semibold mb-2">3 Complexity Levels</h3>
+              <p className="text-gray-300">
+                Choose between Beginner, Intermediate, and Advanced code generation.
+              </p>
+            </div>
+            <div className="glass-effect p-6 rounded-lg">
+              <FiShield className="w-12 h-12 text-primary mb-4" />
+              <h3 className="text-xl font-semibold mb-2">Production Ready</h3>
+              <p className="text-gray-300">
+                All generated code includes best practices and error handling.
+              </p>
+            </div>
           </div>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
-            {apps.map(app => (
-              <div key={app.id} style={{ backgroundColor: '#1F2937', padding: '20px', borderRadius: '12px', border: '1px solid #374151' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '12px' }}>
-                  <h3 style={{ fontWeight: 'bold', fontSize: '18px' }}>{app.name}</h3>
-                  <button onClick={() => deleteApp(app.id)} style={{ color: '#EF4444', background: 'none', border: 'none', cursor: 'pointer' }}>Delete</button>
+        </section>
+
+        {/* Languages Section */}
+        {languages.length > 0 && (
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 bg-secondary rounded-lg">
+            <h2 className="text-3xl font-bold text-center mb-12">Supported Languages</h2>
+            <div className="grid md:grid-cols-4 gap-4">
+              {languages.map((lang) => (
+                <div key={lang} className="bg-gray-900 p-4 rounded-lg text-center hover:bg-gray-800 transition-colors cursor-pointer">
+                  <code className="text-primary font-semibold text-lg">
+                    {lang.charAt(0).toUpperCase() + lang.slice(1)}
+                  </code>
                 </div>
-                <p style={{ color: '#9CA3AF', fontSize: '14px', marginBottom: '12px' }}>{app.description || 'No description'}</p>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-                  <span style={{ backgroundColor: '#374151', padding: '4px 8px', borderRadius: '4px' }}>{app.framework}</span>
-                  <span style={{ color: '#6B7280' }}>{new Date(app.created_at).toLocaleDateString()}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </section>
         )}
-      </div>
 
-      {/* Create Modal */}
-      {showModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50 }}>
-          <div style={{ backgroundColor: '#1F2937', padding: '24px', borderRadius: '12px', width: '400px', maxWidth: '90%' }}>
-            <h2 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '16px' }}>Create New Application</h2>
-            <input type="text" placeholder="Name" value={newApp.name} onChange={(e) => setNewApp({ ...newApp, name: e.target.value })} style={{ width: '100%', backgroundColor: '#374151', border: '1px solid #4B5563', borderRadius: '8px', padding: '10px', color: 'white', marginBottom: '12px' }} />
-            <textarea placeholder="Description" value={newApp.description} onChange={(e) => setNewApp({ ...newApp, description: e.target.value })} style={{ width: '100%', backgroundColor: '#374151', border: '1px solid #4B5563', borderRadius: '8px', padding: '10px', color: 'white', marginBottom: '12px', minHeight: '80px' }} />
-            <select value={newApp.framework} onChange={(e) => setNewApp({ ...newApp, framework: e.target.value })} style={{ width: '100%', backgroundColor: '#374151', border: '1px solid #4B5563', borderRadius: '8px', padding: '10px', color: 'white', marginBottom: '20px' }}>
-              <option value="python">Python</option>
-              <option value="javascript">JavaScript</option>
-              <option value="typescript">TypeScript</option>
-            </select>
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <button onClick={createApp} style={{ flex: 1, backgroundColor: '#3B82F6', padding: '10px', borderRadius: '8px', border: 'none', color: 'white', cursor: 'pointer' }}>Create</button>
-              <button onClick={() => setShowModal(false)} style={{ flex: 1, backgroundColor: '#4B5563', padding: '10px', borderRadius: '8px', border: 'none', color: 'white', cursor: 'pointer' }}>Cancel</button>
-            </div>
-          </div>
-        </div>
-      )}
+        {/* CTA Section */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
+          <h2 className="text-3xl font-bold mb-6">Ready to Generate Code?</h2>
+          <p className="text-xl text-gray-300 mb-8">
+            Start using Jhonatan Tech Solutions IA today and accelerate your development.
+          </p>
+          <Link
+            href="/generate"
+            className="inline-flex items-center space-x-2 px-8 py-4 bg-accent hover:bg-yellow-500 text-secondary rounded-lg font-semibold transition-all transform hover:scale-105"
+          >
+            <span>Try Now for Free</span>
+            <FiArrowRight className="w-5 h-5" />
+          </Link>
+        </section>
+      </main>
 
-      {/* Code Modal */}
-      {showCodeModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50 }}>
-          <div style={{ backgroundColor: '#1F2937', padding: '24px', borderRadius: '12px', width: '600px', maxWidth: '90%' }}>
-            <h2 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '16px' }}>Generated Code</h2>
-            <pre style={{ backgroundColor: '#111827', padding: '16px', borderRadius: '8px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', color: '#10B981' }}><code>{generatedCode}</code></pre>
-            <div style={{ display: 'flex', gap: '12px', marginTop: '20px' }}>
-              <button onClick={() => { navigator.clipboard.writeText(generatedCode); alert('Copied!'); }} style={{ flex: 1, backgroundColor: '#3B82F6', padding: '10px', borderRadius: '8px', border: 'none', color: 'white', cursor: 'pointer' }}>Copy Code</button>
-              <button onClick={() => setShowCodeModal(false)} style={{ flex: 1, backgroundColor: '#4B5563', padding: '10px', borderRadius: '8px', border: 'none', color: 'white', cursor: 'pointer' }}>Close</button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      <Footer />
+    </>
   );
 }
