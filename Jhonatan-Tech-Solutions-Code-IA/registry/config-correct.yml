@@ -1,0 +1,32 @@
+version: 0.1
+log:
+  level: info
+storage:
+  filesystem:
+    rootdirectory: /var/lib/registry
+auth:
+  silly:
+    realm: silly-realm
+    service: silly-service
+    issuer: silly-issuer
+    rootcertbundle: /etc/docker/registry/root.crt
+middleware:
+  registry:
+    - name: garbage-collector
+      options:
+        enabled: true
+  repository:
+    - name: garbage-collector
+http:
+  addr: :5000
+  headers:
+    X-Content-Type-Options: [nosniff]
+    Access-Control-Allow-Origin: ['*']
+    Access-Control-Allow-Methods: ['HEAD', 'GET', 'OPTIONS', 'DELETE', 'PUT', 'POST']
+    Access-Control-Allow-Headers: ['Content-Type', 'Authorization']
+    Access-Control-Max-Age: [1728000]
+health:
+  storagedriver:
+    enabled: true
+    interval: 10s
+    threshold: 5
