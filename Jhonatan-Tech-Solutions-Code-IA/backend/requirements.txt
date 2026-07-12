@@ -7,19 +7,20 @@ aiofiles==23.2.1
 
 # Database
 sqlalchemy==2.0.23
-psycopg[binary]
+psycopg2-binary==2.9.9
 alembic==1.13.0
 
 # Caching
 redis==5.0.1
 
 # Validation
-pydantic==2.5.0
+pydantic[email]==2.5.0
 pydantic-settings==2.1.0
 
 # Security
-python-jose==3.3.0
-passlib==1.7.4
+python-jose[cryptography]==3.3.0
+PyJWT==2.13.0
+passlib[bcrypt]==1.7.4
 bcrypt==4.1.1
 pyotp==2.9.0
 python-dotenv==1.0.0

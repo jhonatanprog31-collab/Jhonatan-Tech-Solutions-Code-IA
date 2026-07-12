@@ -7,7 +7,7 @@ import CodeDisplay from '@/components/CodeDisplay';
 import { apiService } from '@/lib/api';
 import { useCodeStore } from '@/lib/store';
 import { toast } from 'react-toastify';
-import { FiHistory } from 'react-icons/fi';
+import { FiClock } from 'react-icons/fi';
 
 export default function Generate() {
   const [loading, setLoading] = useState(false);
@@ -77,7 +77,7 @@ export default function Generate() {
             <div className="lg:col-span-1">
               <div className="bg-secondary rounded-lg p-6 glass-effect border border-gray-700 sticky top-24">
                 <div className="flex items-center space-x-2 mb-4">
-                  <FiHistory className="w-5 h-5 text-primary" />
+                  <FiClock className="w-5 h-5 text-primary" />
                   <h3 className="text-lg font-semibold">Recent Codes ({codes.length})</h3>
                 </div>
                 <div className="space-y-2 max-h-96 overflow-y-auto">

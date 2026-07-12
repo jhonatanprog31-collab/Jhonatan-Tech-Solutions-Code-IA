@@ -9,7 +9,6 @@ import Link from 'next/link';
 export default function Home() {
   const [stats, setStats] = useState({ total_agents: 0, total_apps: 0, total_generations: 0 });
   const [languages, setLanguages] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -23,7 +22,7 @@ export default function Home() {
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
-        setLoading(false);
+        // data loaded
       }
     };
     fetchData();
