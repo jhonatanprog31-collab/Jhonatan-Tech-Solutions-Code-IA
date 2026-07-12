@@ -55,6 +55,7 @@ class Project(Base):
     user = relationship("User", back_populates="projects")
     files = relationship("ProjectFile", back_populates="project", cascade="all, delete-orphan")
     tasks = relationship("Task", back_populates="project", cascade="all, delete-orphan")
+    code_generations = relationship("CodeGeneration", back_populates="project", cascade="all, delete-orphan")
     
     def __repr__(self):
         return f"<Project {self.name}>"

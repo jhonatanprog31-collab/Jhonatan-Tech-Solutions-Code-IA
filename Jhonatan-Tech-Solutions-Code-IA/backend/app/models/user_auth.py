@@ -58,6 +58,12 @@ class User(Base):
     # Relationships
     sessions = relationship("Session", back_populates="user", cascade="all, delete-orphan")
     audit_logs = relationship("AuditLog", back_populates="user", cascade="all, delete-orphan")
+    llm_configs = relationship("LLMConfig", back_populates="user", cascade="all, delete-orphan")
+    code_generations = relationship("CodeGeneration", back_populates="user", cascade="all, delete-orphan")
+    code_analysis = relationship("CodeAnalysis", back_populates="user", cascade="all, delete-orphan")
+    conversation_memory = relationship("ConversationMemory", back_populates="user", cascade="all, delete-orphan")
+    prompt_templates = relationship("PromptTemplate", back_populates="user", cascade="all, delete-orphan")
+    projects = relationship("Project", back_populates="user", cascade="all, delete-orphan")
     
     def __repr__(self):
         return f"<User {self.username}>"
